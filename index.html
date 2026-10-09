@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monte sua Rifa | Gráfica Moderna</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@600;700;800&display=swap">
+<style>
+:root {
+  --bg: #090d16;
+  --surface: #131b2e;
+  --surface-glass: rgba(19, 27, 46, 0.75);
+  --surface-card: #1a253f;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #223254;
+  --accent: #f43f5e;
+  --accent-gradient: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%);
+  --accent-ink: #ffffff;
+  --focus: #38bdf8;
+  --good: #10b981;
+  --bad: #ef4444;
+  --f-display: 'Outfit', sans-serif;
+  --f-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  background-image: radial-gradient(circle at 10% 10%, rgba(244, 63, 94, 0.08) 0%, transparent 40%),
+                    radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.06) 0%, transparent 40%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-inline: 16px;
+  padding-block: 24px 140px;
+}
+
+.page { max-width: 1200px; margin-inline: auto; }
+
+.top {
+  padding-block: 12px 24px;
+  text-align: center;
+}
+.kicker {
+  font: 700 12px/1 var(--f-mono);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+h1 {
+  font: 800 clamp(32px, 5vw, 52px)/1.1 var(--f-display);
+  letter-spacing: -.03em;
+  margin: 0 0 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.lede {
+  margin: 0 auto;
+  color: var(--muted);
+  max-width: 50ch;
+  font-size: 16px;
+}
+
+.layout {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "proof" "form";
+}
+.proof-col {
+  grid-area: proof;
+  min-width: 0;
+  align-self: start;
+  position: sticky;
+  top: env(safe-area-inset-top, 16px);
+  z-index: 6;
+}
+.form-col { grid-area: form; min-width: 0; }
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    grid-template-areas: "form proof";
+    gap: 40px;
+    align-items: start;
+  }
+}
+
+.proof-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+}
+.proof-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.proof-head span {
+  font: 600 11px/1.2 var(--f-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pin {
+  font: 600 12px/1 var(--f-body);
+  color: var(--muted);
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.pin:hover { color: var(--ink); border-color: var(--muted); }
+.pin[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: rgba(244, 63, 94, 0.1); }
+
+.frame {
+  position: relative;
+  background: #05080f;
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,0.05);
+  overflow: hidden;
+}
+.fit { position: relative; width: 100%; height: 160px; }
+
+/* Bilhete: Proporção exata 15x5 cm (640 x 213 px) */
+.ticket {
+  --tk: #161616;
+  position: absolute;
+  left: 0; top: 0;
+  width: 640px; height: 213px;
+  transform-origin: 0 0;
+  display: flex;
+  background: var(--paper, #FFD84D);
+  color: var(--tk);
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: var(--f-body);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+}
+.ticket::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.5px solid var(--tk);
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: .8;
+}
+.band {
+  display: none;
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 6px;
+  background: linear-gradient(90deg,#00A9E0 0 25%,#E5007D 25% 50%,#FFE600 50% 75%,#1A1A1A 75%);
+  z-index: 2;
+}
+.ticket.four .band { display: block; }
+.staple {
+  display: none;
+  position: absolute;
+  left: 0;
+  width: 9px; height: 3px;
+  background: #6c6c6c;
+  z-index: 2;
+}
+.staple.s1 { top: 45px; }
+.staple.s2 { top: 165px; }
+.ticket.bloco .staple { display: block; }
+
+.stub {
+  width: 160px;
+  flex: none;
+  padding: 16px 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cut {
+  position: absolute;
+  left: 160px; top: 6px; bottom: 6px;
+  border-left: 2px dashed var(--tk);
+  z-index: 1;
+}
+.ticket.nopic .cut { border-left: 1px solid var(--tk); opacity: .55; }
+.lbl { font: 700 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.stub .num { font: 700 24px/1 var(--f-mono); letter-spacing: -.02em; }
+.stub .ttl { font: 700 12px/1.1 var(--f-body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ln { border-bottom: 1.5px solid var(--tk); height: 16px; display: flex; align-items: flex-end; font: 500 9px/1 var(--f-body); padding-bottom: 2px; }
+.stub .price { margin-top: auto; font: 700 15px/1 var(--f-body); }
+
+.main {
+  flex: 1; min-width: 0;
+  padding: 16px 20px 14px 22px;
+  display: flex; flex-direction: column;
+}
+.m-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
+.org { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.org img { height: 28px; max-width: 60px; object-fit: contain; }
+.ticket:not(.four) .org img { filter: grayscale(1) contrast(1.25); }
+.org span { font: 700 11px/1.1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.bignum { font: 700 22px/1 var(--f-mono); border: 2px solid var(--tk); padding: 4px 6px; border-radius: 4px; white-space: nowrap; }
+.ticket.four .bignum { background: #fff; }
+
+.m-title {
+  font-family: var(--f-display);
+  font-weight: 700;
+  margin: 6px 0 0;
+  line-height: 1.02;
+  font-size: 26px;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.m-title.md { font-size: 22px; }
+.m-title.sm { font-size: 18px; }
+
+.prizes-box { margin-top: 6px; display: flex; gap: 8px; align-items: flex-start; }
+.prizes-box .lbl { padding: 3px 5px; border: 1.5px solid var(--tk); border-radius: 2px; flex: none; margin-top: 2px; }
+.ticket.four .prizes-box .lbl { background: #E5007D; border-color: #E5007D; color: #fff; }
+.prizes-list { font: 700 13px/1.2 var(--f-body); display: flex; flex-direction: column; gap: 2px; max-height: 42px; overflow: hidden; }
+.prizes-item { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+
+.info { margin-top: auto; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: end; }
+.info div { display: grid; gap: 2px; min-width: 0; }
+.info .lbl { font-size: 8px; opacity: .8; }
+.info b { font: 700 12px/1.1 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.who { margin-top: 8px; display: flex; gap: 12px; align-items: flex-end; }
+.who .ln { flex: 1; height: 14px; }
+.contact { margin-top: 4px; font: 500 10px/1.1 var(--f-body); min-height: 11px; }
+
+/* Formulário Moderno */
+.form-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+}
+
+.block {
+  display: grid;
+  gap: 20px;
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.block:first-child { border-top: 0; padding-top: 0; }
+
+h2 {
+  font: 700 20px/1.2 var(--f-display);
+  margin: 0;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2::before {
+  content: "";
+  display: inline-block;
+  width: 6px; height: 18px;
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px; }
+.f { display: grid; gap: 8px; min-width: 0; }
+.f > span, legend { font-weight: 600; font-size: 13px; color: var(--ink); padding: 0; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.row2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+input[type=text], input[type=tel], input[type=number], input[type=date], textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  transition: all .2s ease;
+}
+input:hover, textarea:hover { border-color: rgba(255,255,255,0.2); }
+input:focus, textarea:focus, :is(input,textarea,button,a,summary):focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+textarea { min-height: 100px; resize: vertical; }
+input[type=file] { font: inherit; font-size: 14px; color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-card);
+  cursor: pointer;
+  font-weight: 500;
+  user-select: none;
+  transition: all .2s ease;
+}
+.chip:hover { border-color: var(--muted); }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; }
+.chip:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(244, 63, 94, 0.2);
+}
+.chip small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+.sws { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.sw {
+  position: relative;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.15);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform .2s ease;
+}
+.sw:hover { transform: scale(1.08); }
+.sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; }
+.sw:has(input:checked) { border-color: #fff; box-shadow: 0 0 0 3px var(--accent); }
+.sw:has(input:checked)::after { content: "✓"; color: #111; font-weight: 800; font-size: 16px; }
+.corn { font-size: 14px; color: var(--muted); margin-left: 4px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent-gradient);
+  color: var(--accent-ink);
+  font: 700 16px/1 var(--f-body);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.3);
+  transition: all .2s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(244, 63, 94, 0.4); }
+.btn:active { transform: translateY(0); }
+.btn.ghost {
+  background: var(--surface-card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.btn.ghost:hover { background: var(--line); box-shadow: none; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btns .btn { flex: 1 1 200px; }
+.mini { min-height: 40px; padding: 0 16px; font-size: 14px; }
+
+.sum { display: grid; margin: 0; }
+.sum div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.sum dt { color: var(--muted); }
+.sum dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; }
+.total span { font-weight: 600; color: var(--muted); }
+.total strong { font: 700 32px/1 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--accent); }
+
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.pot {
+  margin: 0;
+  padding: 14px 16px;
+  border-left: 4px solid var(--good);
+  background: rgba(16, 185, 129, 0.1);
+  font-size: 14px;
+  border-radius: 0 12px 12px 0;
+  color: #e2e8f0;
+}
+.err { margin: 0; color: var(--bad); font-weight: 600; font-size: 14px; }
+.ok { margin: 0; color: var(--good); font-weight: 600; font-size: 14px; }
+
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; min-height: 36px; color: var(--muted); }
+details textarea { margin-top: 10px; font: 13px/1.5 var(--f-mono); min-height: 200px; background: #05080f; }
+
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); border-radius: 6px; cursor: pointer; }
+
+/* Barra flutuante inferior moderna */
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.bar.off { transform: translateY(120%); }
+.bar-in { max-width: 1200px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.bar-total { display: grid; gap: 2px; }
+.bar-total span { font: 600 11px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.bar-total strong { font: 700 24px/1 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { transition: none; }
+  .btn, .sw { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="top">
+    <p class="kicker">Gráfica Digital Inteligente</p>
+    <h1>Monte sua Rifa</h1>
+    <p class="lede">Personalize o bilhete em tempo real, visualize a prova gráfica exata e faça seu pedido direto pelo WhatsApp.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="proof-col" id="proofCol" aria-label="Prova do bilhete">
+      <div class="proof-card">
+        <div class="proof-head">
+          <span>Prova Gráfica · 15 × 5 cm</span>
+          <button type="button" class="pin" id="pin" aria-pressed="true">Fixar Prova</button>
+        </div>
+        <div class="frame">
+          <div class="fit" id="fit">
+            <div class="ticket" id="ticket" aria-label="Prévia do bilhete da rifa">
+              <div class="band"></div>
+              <i class="staple s1"></i><i class="staple s2"></i>
+              <div class="stub">
+                <div class="lbl">Canhoto</div>
+                <div class="num" id="sNum">0001</div>
+                <div class="ttl" id="sTitle"></div>
+                <div class="ln">Nome</div>
+                <div class="ln">Telefone</div>
+                <div class="price" id="sPrice"></div>
+              </div>
+              <div class="cut"></div>
+              <div class="main">
+                <div class="m-top">
+                  <div class="org"><img id="tLogo" alt="" hidden><span id="tOrg"></span></div>
+                  <div class="bignum" id="tNum">Nº 0001</div>
+                </div>
+                <h3 class="m-title" id="tTitle"></h3>
+                <div class="prizes-box">
+                  <span class="lbl">Prêmios</span>
+                  <div class="prizes-list" id="tPrizes"></div>
+                </div>
+                <div class="info">
+                  <div><span class="lbl">Sorteio</span><b id="tDate"></b></div>
+                  <div><span class="lbl">Como</span><b id="tMode"></b></div>
+                  <div><span class="lbl">Valor</span><b id="tPrice"></b></div>
+                </div>
+                <div class="who"><div class="ln">Nome</div><div class="ln">Telefone</div></div>
+                <div class="contact" id="tContact"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="form-col">
+      <div class="form-card">
+        <section class="block">
+          <h2>Conteúdo do Bilhete</h2>
+          <label class="f"><span>Título da campanha</span>
+            <input type="text" id="titulo" maxlength="48" value="Rifa Beneficente" autocomplete="off"></label>
+          <label class="f"><span>Prêmios (um por linha)</span>
+            <textarea id="premios" maxlength="200" placeholder="Ex: 1º Cesta de café da manhã&#10;2º Pix de R$ 100">Cesta de café da manhã</textarea>
+            <p class="hint">Cada linha virará um prêmio enumerado automaticamente (1º, 2º...).</p></label>
+          <div class="row2">
+            <label class="f"><span>Data do sorteio</span>
+              <input type="date" id="data"></label>
+            <label class="f"><span>Valor do número (R$)</span>
+              <input type="number" id="valor" min="0" step="0.5" inputmode="decimal" value="10"></label>
+          </div>
+          <label class="f"><span>Como será o sorteio</span>
+            <input type="text" id="modo" maxlength="32" value="Loteria Federal" autocomplete="off">
+            <p class="hint">Exemplo: Loteria Federal, sorteio ao vivo.</p></label>
+          <label class="f"><span>Organizador</span>
+            <input type="text" id="org" maxlength="40" value="Associação Amigos da Praça" autocomplete="off"></label>
+          <label class="f"><span>Contato impresso no bilhete</span>
+            <input type="text" id="contato" maxlength="28" value="(00) 00000-0000" autocomplete="off"></label>
+          <div class="f"><span>Logo do organizador (opcional)</span>
+            <input type="file" id="logo" accept="image/*">
+            <div class="btns"><button type="button" class="btn ghost mini" id="logoOff" hidden>Remover logo</button></div>
+            <p class="hint">A logo aparece apenas na pré-visualização. Envie a imagem original junto no WhatsApp.</p></div>
+        </section>
+
+        <section class="block">
+          <h2>Papel e Impressão</h2>
+          <fieldset><legend>Cor do papel</legend>
+            <div class="sws" id="sws"></div>
+          </fieldset>
+          <fieldset><legend>Impressão</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="tinta" value="1" checked>1 cor (preto)</label>
+              <label class="chip"><input type="radio" name="tinta" value="4">4 cores (Colorido)</label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Tipo de Papel</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="papel" value="o75" checked>Offset 75g</label>
+              <label class="chip"><input type="radio" name="papel" value="o90">Offset 90g</label>
+              <label class="chip"><input type="radio" name="papel" value="c90">Couchê 90g</label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Acabamento</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" id="picote" checked>Picote no canhoto</label>
+              <label class="chip"><input type="checkbox" id="bloco">Blocos de 100, serrilhados e grampeados</label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="block">
+          <h2>Quantidade e Numeração</h2>
+          <fieldset><legend>Quantidade de bilhetes</legend>
+            <div class="chips" id="qtds"></div>
+          </fieldset>
+          <label class="f"><span>A numeração começa em</span>
+            <input type="number" id="inicio" min="1" step="1" inputmode="numeric" value="1">
+            <p class="hint" id="range"></p></label>
+        </section>
+
+        <section class="block" id="pedido">
+          <h2>Resumo do Pedido</h2>
+          <dl class="sum" id="sum"></dl>
+          <div class="total"><span>Total estimado</span><strong id="total">R$ 0,00</strong></div>
+          <p class="note">A gráfica confirmará os dados e a forma de pagamento no atendimento via WhatsApp.</p>
+          <p class="pot" id="pot" hidden></p>
+
+          <div class="row2" style="margin-top: 8px;">
+            <label class="f"><span>Seu nome</span>
+              <input type="text" id="cnome" maxlength="60" autocomplete="name"></label>
+            <label class="f"><span>Seu WhatsApp com DDD</span>
+              <input type="tel" id="ctel" maxlength="20" autocomplete="tel" inputmode="tel"></label>
+          </div>
+          <fieldset style="margin-top: 8px;"><legend>Forma de Entrega</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="entrega" value="Retirar na gráfica" checked>Retirar na gráfica</label>
+              <label class="chip"><input type="radio" name="entrega" value="Receber no endereço (frete a combinar)">Receber no endereço <small>frete a combinar</small></label>
+            </div>
+          </fieldset>
+          <label class="f" style="margin-top: 8px;"><span>Observações (opcional)</span>
+            <textarea id="obs" maxlength="400"></textarea></label>
+          <label class="check" style="margin-top: 8px;"><input type="checkbox" id="resp">
+            <span>Sou o responsável legal pelo sorteio e pela regularidade da campanha.</span></label>
+
+          <div class="btns" style="margin-top: 12px;">
+            <a class="btn" id="send" href="https://wa.me/" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+            <button type="button" class="btn ghost" id="copy">Copiar resumo</button>
+          </div>
+          <p class="err" id="err" role="alert" hidden></p>
+          <p class="ok" id="status" aria-live="polite"></p>
+          <details id="det"><summary>Ver resumo em texto puro</summary>
+            <textarea id="resumo" readonly></textarea></details>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="bar-total"><span>Total estimado</span><strong id="barTotal">R$ 0,00</strong></div>
+    <button type="button" class="btn" id="barGo" style="min-height: 44px; padding-inline: 20px; font-size: 15px;">Fazer Pedido</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== Ajustes da gráfica (edite aqui) ===== */
+var CONFIG = { whatsapp: '5596981287136' };
+var PRECO_BLOCO = 15; /* R$ 15,00 por bloco de 100 números */
+var PAPEIS = { o75:{nome:'Offset 75 g',add:0}, o90:{nome:'Offset 90 g',add:.03}, c90:{nome:'Couchê 90 g',add:.06} };
+var TINTAS = { '1':{nome:'1 cor (preto)',add:0}, '4':{nome:'4 cores',add:.09} };
+var EXTRAS = { picote:{nome:'Picote no canhoto',add:.02}, bloco:{nome:'Blocos de 100, serrilhados e grampeados',add:.04} };
+var MIN_PEDIDO = 40;
+var QTDS   = [100,250,500,1000,2000,5000];
+var CORES  = { amarelo:['Amarelo','#FFD84D'], rosa:['Rosa','#FF9FC6'], verde:['Verde','#93DBA9'], azul:['Azul','#8FCBF4'], laranja:['Laranja','#FFB070'], branco:['Branco','#FFFFFF'] };
+/* =========================================== */
+
+var $ = function(id){ return document.getElementById(id); };
+var fmt = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+var nf  = new Intl.NumberFormat('pt-BR');
+var logoURL = '';
+
+function val(name){ var el = document.querySelector('input[name="'+name+'"]:checked'); return el ? el.value : ''; }
+
+(function(){
+  var html = '', first = true;
+  Object.keys(CORES).forEach(function(k){
+    html += '<label class="sw" title="'+CORES[k][0]+'" style="background:'+CORES[k][1]+'"><input type="radio" name="cor" value="'+k+'" aria-label="'+CORES[k][0]+'"'+(first?' checked':'')+'></label>';
+    first = false;
+  });
+  html += '<span class="corn" id="corNome"></span>';
+  $('sws').innerHTML = html;
+  var q = '';
+  QTDS.forEach(function(n){
+    q += '<label class="chip"><input type="radio" name="qtd" value="'+n+'"'+(n===1000?' checked':'')+'>'+nf.format(n)+'</label>';
+  });
+  $('qtds').innerHTML = q;
+  var d = new Date(); d.setDate(d.getDate()+30);
+  var p = function(n){ return String(n).padStart(2,'0'); };
+  $('data').value = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+})();
+
+function read(){
+  var qtd = parseInt(val('qtd'),10) || 1000;
+  var start = Math.max(1, parseInt($('inicio').value,10) || 1);
+  var end = start + qtd - 1;
+  var pad = Math.max(3, String(end).length);
+  var extras = [];
+  if ($('picote').checked) extras.push('picote');
+  if ($('bloco').checked) extras.push('bloco');
+  var dv = $('data').value, dataFmt = 'a definir';
+  if (dv && dv.indexOf('-') > 0){ var a = dv.split('-'); dataFmt = a[2]+'/'+a[1]+'/'+a[0]; }
+  
+  var rawPremios = $('premios').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+  var premios = rawPremios.map(function(p, i){
+    return (i + 1) + 'º ' + p.replace(/^[0-9]+º\s*/, '');
+  });
+  if (!premios.length) premios = ['1º Prêmio a definir'];
+
+  return {
+    titulo:$('titulo').value.trim(), premios:premios, modo:$('modo').value.trim(),
+    org:$('org').value.trim(), contato:$('contato').value.trim(), dataFmt:dataFmt,
+    valor:parseFloat($('valor').value) || 0,
+    cor:val('cor') || 'amarelo', tinta:val('tinta') || '1', papel:val('papel') || 'o75',
+    extras:extras, qtd:qtd, start:start, end:end, pad:pad,
+    first:String(start).padStart(pad,'0'), last:String(end).padStart(pad,'0'),
+    cnome:$('cnome').value.trim(), ctel:$('ctel').value.trim(),
+    entrega:val('entrega'), obs:$('obs').value.trim(), hasLogo:!!logoURL
+  };
+}
+
+function calc(s){
+  var baseUnit = (PRECO_BLOCO / 100);
+  var unit = baseUnit + PAPEIS[s.papel].add + TINTAS[s.tinta].add;
+  s.extras.forEach(function(e){ unit += EXTRAS[e].add; });
+  var raw = Math.round(s.qtd*unit*100)/100;
+  var total = Math.max(raw, MIN_PEDIDO);
+  var prazo = s.qtd <= 1000 ? '3 dias úteis' : (s.qtd <= 2000 ? '4 dias úteis' : '5 dias úteis');
+  return { unit:total/s.qtd, total:total, minApplied:raw < MIN_PEDIDO, prazo:prazo };
+}
+
+function setText(id, v, fallback){ $(id).textContent = v || fallback; }
+
+function update(){
+  var s = read(), c = calc(s);
+  var t = $('ticket');
+  t.style.setProperty('--paper', CORES[s.cor][1]);
+  t.classList.toggle('four', s.tinta === '4');
+  t.classList.toggle('nopic', s.extras.indexOf('picote') < 0);
+  t.classList.toggle('bloco', s.extras.indexOf('bloco') >= 0);
+  $('corNome').textContent = CORES[s.cor][0];
+
+  var title = s.titulo || 'Título da campanha';
+  setText('tTitle', s.titulo, 'Título da campanha');
+  $('tTitle').className = 'm-title' + (title.length > 30 ? ' sm' : (title.length > 18 ? ' md' : ''));
+  setText('sTitle', s.titulo, 'Título da campanha');
+
+  $('tPrizes').innerHTML = s.premios.map(function(p){ return '<div class="prizes-item">'+p+'</div>'; }).join('');
+
+  setText('tDate', s.dataFmt, 'a definir');
+  setText('tMode', s.modo, '—');
+  var price = s.valor > 0 ? fmt.format(s.valor) : '—';
+  $('tPrice').textContent = price; $('sPrice').textContent = price;
+  setText('tOrg', s.org, 'Organizador');
+  setText('tContact', s.contato ? 'Informações: '+s.contato : '', '');
+  $('tNum').textContent = 'Nº ' + s.first; $('sNum').textContent = s.first;
+  var logo = $('tLogo');
+  if (logoURL){ logo.src = logoURL; logo.hidden = false; } else { logo.hidden = true; logo.removeAttribute('src'); }
+  $('logoOff').hidden = !logoURL;
+
+  $('range').textContent = 'Os bilhetes vão do nº ' + s.first + ' ao nº ' + s.last + '. Comece em ' + nf.format(s.end + 1) + ' para dar continuidade a esta tiragem.';
+
+  var acab = s.extras.length ? s.extras.map(function(e){ return EXTRAS[e].nome; }).join(', ') : 'Sem extras';
+  var rows = [
+    ['Quantidade', nf.format(s.qtd) + ' bilhetes'],
+    ['Numeração', s.first + ' a ' + s.last],
+    ['Papel', CORES[s.cor][0] + ' · ' + PAPEIS[s.papel].nome],
+    ['Impressão', TINTAS[s.tinta].nome],
+    ['Acabamento', acab],
+    ['Preço por bilhete', fmt.format(c.unit)],
+    ['Prazo de produção', c.prazo]
+  ];
+  $('sum').innerHTML = rows.map(function(r){ return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'; }).join('');
+  var tot = fmt.format(c.total);
+  $('total').textContent = tot; $('barTotal').textContent = tot;
+
+  var pot = $('pot');
+  if (s.valor > 0){
+    var gross = s.qtd * s.valor, pct = (c.total / gross * 100).toFixed(1).replace('.', ',');
+    pot.textContent = 'Se os ' + nf.format(s.qtd) + ' números forem vendidos a ' + fmt.format(s.valor) + ', a campanha pode arrecadar ' + fmt.format(gross) + '. A impressão equivale a ' + pct + '% desse valor.' + (c.minApplied ? ' Foi aplicado o pedido mínimo de ' + fmt.format(MIN_PEDIDO) + '.' : '');
+    pot.hidden = false;
+  } else { pot.hidden = true; }
+}
+
+function buildMsg(){
+  var s = read(), c = calc(s), L = [];
+  L.push('Olá! Quero encomendar rifas impressas.', '');
+  L.push('*Campanha:* ' + (s.titulo || '—'));
+  L.push('*Prêmios:*');
+  s.premios.forEach(function(p){ L.push('• ' + p); });
+  L.push('*Sorteio:* ' + s.dataFmt + (s.modo ? ' · ' + s.modo : ''));
+  L.push('*Valor do número:* ' + (s.valor > 0 ? fmt.format(s.valor) : '—'));
+  L.push('*Quantidade:* ' + nf.format(s.qtd) + ' bilhetes (nº ' + s.first + ' a ' + s.last + ')');
+  L.push('*Papel:* ' + CORES[s.cor][0] + ' · ' + PAPEIS[s.papel].nome);
+  L.push('*Impressão:* ' + TINTAS[s.tinta].nome);
+  L.push('*Acabamento:* ' + (s.extras.length ? s.extras.map(function(e){ return EXTRAS[e].nome; }).join(', ') : 'sem extras'));
+  if (s.org) L.push('*Organizador:* ' + s.org + (s.contato ? ' · ' + s.contato : ''));
+  if (s.hasLogo) L.push('*Logo:* vou enviar o arquivo por aqui');
+  L.push('', '*Estimativa:* ' + fmt.format(c.total) + ' · prazo ' + c.prazo);
+  L.push('*Entrega:* ' + s.entrega);
+  L.push('*Cliente:* ' + (s.cnome || '—') + ' · ' + (s.ctel || '—'));
+  if (s.obs) L.push('*Observações:* ' + s.obs);
+  return L.join('\n');
+}
+
+function validate(){
+  var errs = [], first = null;
+  function bad(msg, el){ errs.push(msg); if (!first) first = el; }
+  if (!$('titulo').value.trim()) bad('Informe o título da campanha.', $('titulo'));
+  if (!$('cnome').value.trim()) bad('Informe seu nome.', $('cnome'));
+  if ($('ctel').value.replace(/\D/g,'').length < 10) bad('Informe seu WhatsApp com DDD.', $('ctel'));
+  if (!$('resp').checked) bad('Confirme a responsabilidade pelo sorteio.', $('resp'));
+  return { errs:errs, first:first };
+}
+
+var fit = $('fit'), ticket = $('ticket');
+function fitTicket(){
+  var w = fit.clientWidth; if (!w) return;
+  var k = w / 640;
+  ticket.style.transform = 'scale(' + k + ')';
+  fit.style.height = (213 * k) + 'px';
+}
+if (window.ResizeObserver){ new ResizeObserver(fitTicket).observe(fit); }
+window.addEventListener('resize', fitTicket);
+
+document.addEventListener('input', update);
+document.addEventListener('change', update);
+
+$('logo').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0]; if (!f) return;
+  if (f.size > 4*1024*1024){ $('err').textContent = 'A logo passa de 4 MB. Use um arquivo menor para a prova.'; $('err').hidden = false; e.target.value = ''; return; }
+  $('err').hidden = true;
+  var r = new FileReader();
+  r.onload = function(){ logoURL = String(r.result); update(); };
+  r.readAsDataURL(f);
+});
+$('logoOff').addEventListener('click', function(){ logoURL = ''; $('logo').value = ''; update(); });
+
+$('pin').addEventListener('click', function(){
+  var on = this.getAttribute('aria-pressed') !== 'true';
+  this.setAttribute('aria-pressed', String(on));
+  this.textContent = on ? 'Fixar Prova' : 'Soltar Prova';
+  $('proofCol').style.position = on ? 'sticky' : 'static';
+});
+
+$('send').addEventListener('click', function(e){
+  var v = validate();
+  $('status').textContent = '';
+  if (v.errs.length){
+    e.preventDefault();
+    $('err').textContent = v.errs.join(' '); $('err').hidden = false;
+    if (v.first && v.first.focus) v.first.focus();
+    return;
+  }
+  $('err').hidden = true;
+  var msg = buildMsg();
+  $('resumo').value = msg;
+  this.href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(msg);
+  $('status').textContent = 'WhatsApp aberto com o resumo pronto! Toque em enviar. Se nada abriu, use "Copiar resumo".';
+});
+
+$('copy').addEventListener('click', function(){
+  var msg = buildMsg();
+  $('resumo').value = msg;
+  var fallback = function(){
+    $('det').open = true; $('resumo').focus(); $('resumo').select();
+    $('status').textContent = 'O texto está selecionado. É só copiar e colar na conversa com a gráfica.';
+  };
+  try {
+    navigator.clipboard.writeText(msg).then(function(){ $('status').textContent = 'Resumo copiado com sucesso!'; }, fallback);
+  } catch (e) { fallback(); }
+});
+
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('barGo').addEventListener('click', function(){ $('pedido').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' }); });
+if (window.IntersectionObserver){
+  new IntersectionObserver(function(en){ $('bar').classList.toggle('off', en[0].isIntersecting); }, { threshold:.15 }).observe($('pedido'));
+}
+
+update(); fitTicket();
+})();
+</script>
+
+</body>
+</html>
