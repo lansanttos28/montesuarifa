@@ -447,7 +447,7 @@ details textarea { margin-top: 10px; font: 13px/1.5 var(--f-mono); min-height: 2
                 </div>
                 <div class="info">
                   <div><span class="lbl">Sorteio</span><b id="tDate"></b></div>
-                  <div><span class="lbl">Como</span><b id="tMode"></b></div>
+                  <div><span class="lbl">Local</span><b id="tMode"></b></div>
                   <div><span class="lbl">Valor</span><b id="tPrice"></b></div>
                 </div>
                 <div class="contact" id="tContact"></div>
@@ -473,9 +473,9 @@ details textarea { margin-top: 10px; font: 13px/1.5 var(--f-mono); min-height: 2
             <label class="f"><span>Valor do número (R$)</span>
               <input type="number" id="valor" min="0" step="0.5" inputmode="decimal" value="10"></label>
           </div>
-          <label class="f"><span>Como será o sorteio</span>
+          <label class="f"><span>Local do sorteio</span>
             <input type="text" id="modo" maxlength="32" value="Loteria Federal" autocomplete="off">
-            <p class="hint">Exemplo: Loteria Federal, sorteio ao vivo.</p></label>
+            <p class="hint">Exemplo: Loteria Federal, clube municipal, etc.</p></label>
           <label class="f"><span>Contato impresso no bilhete</span>
             <input type="text" id="contato" maxlength="28" value="(00) 00000-0000" autocomplete="off"></label>
         </section>
@@ -530,7 +530,7 @@ details textarea { margin-top: 10px; font: 13px/1.5 var(--f-mono); min-height: 2
           <fieldset style="margin-top: 8px;"><legend>Forma de Entrega</legend>
             <div class="chips">
               <label class="chip"><input type="radio" name="entrega" value="Retirar na gráfica" checked>Retirar na gráfica</label>
-              <label class="chip"><input type="radio" name="entrega" value="Receber no endereço (frete a combinar)">Receber no endereço <small>frete a combinar</small></label>
+              <label class="chip"><input type="radio" name="entrega" value="Receber no endereço">Receber no endereço</label>
             </div>
           </fieldset>
           <label class="f" style="margin-top: 8px;"><span>Observações (opcional)</span>
@@ -679,7 +679,7 @@ function buildMsg(){
   L.push('*Campanha:* ' + (s.titulo || '—'));
   L.push('*Prêmios:*');
   s.premios.forEach(function(p){ L.push('• ' + p); });
-  L.push('*Sorteio:* ' + s.dataFmt + (s.modo ? ' · ' + s.modo : ''));
+  L.push('*Sorteio:* ' + s.dataFmt + (s.modo ? ' · Local: ' + s.modo : ''));
   L.push('*Valor do número:* ' + (s.valor > 0 ? fmt.format(s.valor) : '—'));
   L.push('*Quantidade:* ' + nf.format(s.qtd) + ' bilhetes (' + s.numBlocos + ' blocos) · nº ' + s.first + ' a ' + s.last);
   L.push('*Papel:* ' + CORES[s.cor][0] + ' · ' + (PAPEIS[s.papel] || 'Offset 75 g'));
