@@ -206,19 +206,27 @@ body {
   pointer-events: none;
   opacity: .8;
 }
+
+/* Área para os grampos de 1cm à esquerda quando o modo bloco estiver ativo */
+.staple-area {
+  display: none;
+  width: 0;
+  flex: none;
+  background: rgba(0,0,0,0.04);
+  position: relative;
+  z-index: 2;
+  border-right: 1px dashed rgba(22,22,22,0.2);
+}
+.ticket.bloco .staple-area { width: 36px; display: block; }
+
 .staple {
   display: none;
   position: absolute;
   background: #6c6c6c;
-  z-index: 2;
+  z-index: 3;
 }
-.staple.h1 { left: 0; top: 45px; width: 9px; height: 3px; }
-.staple.h2 { left: 0; top: 165px; width: 9px; height: 3px; }
-.staple.v1 { display: none; top: 41px; left: 0; width: 3px; height: 9px; }
-.staple.v2 { display: none; top: 161px; left: 0; width: 3px; height: 9px; }
-
-.ticket.bloco .staple.h1, .ticket.bloco .staple.h2 { display: none; }
-.ticket.bloco .staple.v1, .ticket.bloco .staple.v2 { display: block; }
+.ticket.bloco .staple.v1 { display: block; top: 41px; left: 16px; width: 4px; height: 14px; }
+.ticket.bloco .staple.v2 { display: block; top: 161px; left: 16px; width: 4px; height: 14px; }
 
 .stub {
   width: 150px;
@@ -231,15 +239,18 @@ body {
 .cut {
   position: absolute;
   left: 150px; top: 6px; bottom: 6px;
-  border-left: 1px solid var(--tk);
-  opacity: .55;
+  border-left: 2px dashed var(--tk); /* Linha tracejada substituída aqui */
+  opacity: .65;
   z-index: 1;
+  transition: left .2s ease;
 }
+.ticket.bloco .cut { left: 186px; }
+.ticket.bloco .stub { padding-left: 14px; }
+
 .lbl { font: 700 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
 .stub .num { font: 700 22px/1 var(--f-mono); letter-spacing: -.02em; }
 .stub .ttl { font: 700 11px/1.1 var(--f-body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.ln { border-bottom: 1.5px solid var(--tk); height: 14px; display: flex; align-items: flex-end; font: 500 8px/1 var(--f-body); padding-bottom: 2px; }
-.stub .price { margin-top: auto; font: 700 14px/1 var(--f-body); }
+.ln { border-bottom: 1.5px solid var(--tk); height: 16px; display: flex; align-items: flex-end; font: 500 8px/1 var(--f-body); padding-bottom: 2px; }
 
 .main {
   flex: 1; min-width: 0;
@@ -529,15 +540,15 @@ details textarea { margin-top: 10px; font: 13px/1.5 var(--f-mono); min-height: 2
         <div class="frame">
           <div class="fit" id="fit">
             <div class="ticket" id="ticket" aria-label="Prévia do bilhete da rifa">
-              <i class="staple h1"></i><i class="staple h2"></i>
-              <i class="staple v1"></i><i class="staple v2"></i>
+              <div class="staple-area">
+                <i class="staple v1"></i><i class="staple v2"></i>
+              </div>
               <div class="stub">
                 <div class="lbl">Canhoto</div>
                 <div class="num" id="sNum">0001</div>
                 <div class="ttl" id="sTitle"></div>
                 <div class="ln">Nome</div>
                 <div class="ln">Telefone</div>
-                <div class="price" id="sPrice"></div>
               </div>
               <div class="cut"></div>
               <div class="main">
@@ -804,7 +815,7 @@ function update(){
   setText('tDate', s.dataFmt, 'a definir');
   setText('tMode', s.modo, '—');
   var price = s.valor > 0 ? fmt.format(s.valor) : '—';
-  $('tPrice').textContent = price; $('sPrice').textContent = price;
+  $('tPrice').textContent = price;
   setText('tContact', s.contato ? 'Informações: '+s.contato : '', '');
   $('tNum').textContent = 'Nº ' + s.first; $('sNum').textContent = s.first;
 
